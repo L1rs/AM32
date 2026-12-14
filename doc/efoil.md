@@ -39,8 +39,10 @@ count on every wrong sample). They made no difference in simulation once the sam
 
 ## Limits
 
-- **The code in this branch has not been run on a motor yet.** The bench results are from an earlier version with the same method.
-  This version was checked in SITL with a model of the comparator error.
+- The bench results above are from an earlier version with the same method. This version has had a short bench run only:
+  no load at 6000 and 10500 erpm, 100 A at 6000 erpm, 60, 100 and 140 A at 10500 erpm for 2 s each, and five throttle steps
+  from 2000 to 10500 erpm (three at 60 A, two at 100 A held for 4 s). All clean, power draw at 100 A and 140 A steady load within 1 % of the earlier version.
+  160 A steps were only checked in SITL with a model of the comparator error. Load below 6000 erpm and continuous use are untested.
 - Tested on one ESC and one motor type only.
 - The throttle ramp has to stay slow (`max_ramp` 0.1 %/ms). Faster ramps can desync in simulation.
 - The purpose of pin PB8 on this ESC is unknown. The branch drives it like the stock firmware.
