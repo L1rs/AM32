@@ -6284,3 +6284,11 @@
 #ifndef BEMF_SAMPLE_MIN_ON_US
 #define BEMF_SAMPLE_MIN_ON_US 10 // shorter on times use the 20khz samples
 #endif
+
+// POLLING_DEMAG_DETECT: wait for the end of the freewheeling current before looking for a zero cross.
+#if defined(POLLING_DEMAG_DETECT) && !defined(BEMF_SAMPLE_PWM_ON)
+#error "POLLING_DEMAG_DETECT needs BEMF_SAMPLE_PWM_ON"
+#endif
+#ifndef DEMAG_MAX_WAIT
+#define DEMAG_MAX_WAIT 8 // longest wait after commutation in 1/16 commutation interval
+#endif

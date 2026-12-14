@@ -1536,6 +1536,25 @@ if (!stepper_sine && armed) {
  */
 static volatile uint8_t pwm_on_sampling = 0;
 
+#ifdef POLLING_DEMAG_DETECT
+/*
+ * While the phase just switched off still carries current the comparator reads past the zero cross. This takes
+ * longer than the blanking time at high current. Wait until the comparator has read "before the zero cross"
+ * once after a commutation, but not longer than DEMAG_MAX_WAIT or commutation falls behind the motor.
+ */
+static uint8_t demag_done = 0;
+
+static uint8_t demagDone(void)
+{
+    // the interval timer starts at the last zero cross, commutation follows after waitTime
+    const int32_t since_commutation = (int32_t)INTERVAL_TIMER_COUNT - waitTime;
+    if (rising ? getCompOutputLevel() : !getCompOutputLevel()) {
+        demag_done = 1;
+    }
+    return demag_done || since_commutation > (int32_t)((commutation_interval * DEMAG_MAX_WAIT) >> 4);
+}
+#endif
+
 static void updatePwmOnSampling(void)
 {
     const uint16_t on_time = PWM_TIMER_ON_TIME;
@@ -1547,6 +1566,9 @@ static void updatePwmOnSampling(void)
     } else {
         pwm_on_sampling = 0;
         DISABLE_PWM_SAMPLE_INT();
+#ifdef POLLING_DEMAG_DETECT
+        demag_done = 0;
+#endif
     }
 }
 
@@ -1565,10 +1587,19 @@ void pwmOnRoutine()
         return;
     }
     maskPhaseInterrupts();
+#ifdef POLLING_DEMAG_DETECT
+    if (!demagDone()) {
+        bemfcounter = 0;
+        return;
+    }
+#endif
     getBemfState();
     if (!zcfound && bemfcounter >= BEMF_SAMPLE_COUNT) {
         zcfound = 1;
         zcfoundroutine();
+#ifdef POLLING_DEMAG_DETECT
+        demag_done = 0;
+#endif
     }
 }
 #else
