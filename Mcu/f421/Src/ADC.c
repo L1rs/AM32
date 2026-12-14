@@ -6,6 +6,9 @@
 
 #ifdef USE_ADC
 
+#ifndef NTC_ADC_PORT
+#define NTC_ADC_PORT GPIOA
+#endif
 
 #if defined(USE_ADC_INPUT) || defined(USE_NTC)
 uint16_t ADCDataDMA[5];
@@ -50,7 +53,7 @@ void ADC_Init(void)
 #endif
     gpio_mode_QUICK(GPIOA, GPIO_MODE_ANALOG, GPIO_PULL_NONE, VOLTAGE_ADC_PIN);
 #ifdef USE_NTC
-    gpio_mode_QUICK(GPIOA, GPIO_MODE_ANALOG, GPIO_PULL_NONE, NTC_ADC_PIN);
+    gpio_mode_QUICK(NTC_ADC_PORT, GPIO_MODE_ANALOG, GPIO_PULL_NONE, NTC_ADC_PIN);
 #endif 
 
 
