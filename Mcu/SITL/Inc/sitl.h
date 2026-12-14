@@ -26,6 +26,7 @@ enum sitl_irq {
     SITL_IRQ_DMA, // input capture DMA (PWM/DShot over UDP)
     SITL_IRQ_EXTI15, // software interrupt for dshot processing
     SITL_IRQ_CAN, // CAN frame RX poll
+    SITL_IRQ_PWM_SAMPLE, // PWM timer (TIM1) channel 4 compare
     SITL_IRQ_MAX
 };
 
@@ -133,6 +134,10 @@ void sitl_tim1_set_duty(int chan, uint16_t duty);
 void sitl_tim1_set_psc(uint16_t psc);
 void sitl_tim1_set_arr(uint16_t arr);
 void sitl_tim1_force_update(void);
+uint16_t sitl_tim1_count(void);
+uint16_t sitl_tim1_on_time(void);
+void sitl_tim1_sample_int_arm(uint16_t time);
+void sitl_tim1_sample_int_disable(void);
 void sitl_tim1_get_active(uint32_t* psc, uint32_t* arr, uint32_t ccr[3]);
 void sitl_tenkhz_enable(void);
 

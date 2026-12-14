@@ -14,6 +14,7 @@ extern void PeriodElapsedCallback();
 extern void interruptRoutine();
 extern void doPWMChanges();
 extern void tenKhzRoutine();
+extern void pwmOnRoutine();
 extern void sendDshotDma();
 extern void receiveDshotDma();
 extern void signalEdgeRoutine();
@@ -198,6 +199,17 @@ void TMR14_GLOBAL_IRQHandler(void)
     TMR14->ists = (uint16_t)~TMR_OVF_FLAG;
     tenKhzRoutine();
 }
+
+#ifdef BEMF_SAMPLE_PWM_ON
+/**
+ * @brief This function handles TMR1 compare interrupts, only channel 4 is enabled.
+ */
+void TMR1_CH_IRQHandler(void)
+{
+    TMR1->ists = (uint16_t)~TMR_C4_FLAG;
+    pwmOnRoutine();
+}
+#endif
 
 /**
  * @brief This function handles TIM14 global interrupt.

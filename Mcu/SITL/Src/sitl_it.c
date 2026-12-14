@@ -9,6 +9,7 @@
 extern void PeriodElapsedCallback(void);
 extern void interruptRoutine(void);
 extern void tenKhzRoutine(void);
+extern void pwmOnRoutine(void);
 extern void processDshot(void);
 
 // provided by sys_can_SITL.c when DroneCAN is compiled in
@@ -69,6 +70,11 @@ void sitl_irq_handler(int irq)
     case SITL_IRQ_EXTI15:
         processDshot();
         break;
+#ifdef BEMF_SAMPLE_PWM_ON
+    case SITL_IRQ_PWM_SAMPLE:
+        pwmOnRoutine();
+        break;
+#endif
     case SITL_IRQ_CAN:
         sitl_can_irq();
         break;

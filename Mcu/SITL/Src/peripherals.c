@@ -74,6 +74,7 @@ void enableCorePeripherals(void)
     sitl_nvic_set_priority(SITL_IRQ_DMA, 1);
     sitl_nvic_set_priority(SITL_IRQ_EXTI15, 2);
     sitl_nvic_set_priority(SITL_IRQ_CAN, 4);
+    sitl_nvic_set_priority(SITL_IRQ_PWM_SAMPLE, 1);
 
     sitl_nvic_enable_irq(SITL_IRQ_COMP);
     sitl_nvic_enable_irq(SITL_IRQ_COM);
@@ -81,6 +82,7 @@ void enableCorePeripherals(void)
     sitl_nvic_enable_irq(SITL_IRQ_DMA);
     sitl_nvic_enable_irq(SITL_IRQ_EXTI15);
     sitl_nvic_enable_irq(SITL_IRQ_CAN);
+    sitl_nvic_enable_irq(SITL_IRQ_PWM_SAMPLE);
 
     sitl_tenkhz_enable();
 }

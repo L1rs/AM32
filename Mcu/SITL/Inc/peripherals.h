@@ -23,6 +23,10 @@
 #define SET_PRESCALER_PWM(presc) sitl_tim1_set_psc(presc)
 #define SET_AUTO_RELOAD_PWM(relval) sitl_tim1_set_arr(relval)
 #define SET_DUTY_CYCLE_ALL(newdc) sitl_tim1_set_duty_all(newdc)
+#define PWM_TIMER_COUNT (sitl_tim1_count())
+#define PWM_TIMER_ON_TIME (sitl_tim1_on_time())
+#define SET_AND_ENABLE_PWM_SAMPLE_INT(time) sitl_tim1_sample_int_arm(time)
+#define DISABLE_PWM_SAMPLE_INT() sitl_tim1_sample_int_disable()
 
 void initAfterJump(void);
 void initCorePeripherals(void);

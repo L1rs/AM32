@@ -26,6 +26,11 @@ static struct {
     // preload values written by the firmware
     volatile uint32_t psc_pre, arr_pre, ccr_pre[3];
     volatile uint64_t period_start_ns;
+    // channel 4 compare, interrupt only
+    uint32_t ccr4_act;
+    volatile uint32_t ccr4_pre;
+    volatile bool ccr4_int;
+    bool ccr4_done; // compare already matched in this period
 } tim1;
 
 static struct {
@@ -51,6 +56,8 @@ static void tim1_latch(void)
     for (int i = 0; i < 3; i++) {
         tim1.ccr_act[i] = tim1.ccr_pre[i];
     }
+    tim1.ccr4_act = tim1.ccr4_pre;
+    tim1.ccr4_done = false;
 }
 
 void sitl_timers_init(void)
@@ -72,6 +79,28 @@ static uint32_t tim1_cnt(uint64_t now_ns)
     const uint64_t tick_ns_num = (uint64_t)CPU_TICK_NS_NUM * (tim1.psc_act + 1);
     // elapsed ticks = elapsed_ns * DEN / (NUM*(psc+1))
     return (uint32_t)((elapsed * CPU_TICK_NS_DEN) / tick_ns_num);
+}
+
+uint16_t sitl_tim1_count(void)
+{
+    sitl_isr_read_tick();
+    return tim1_cnt(sitl_time_ns());
+}
+
+uint16_t sitl_tim1_on_time(void)
+{
+    return tim1.ccr_pre[0];
+}
+
+void sitl_tim1_sample_int_arm(uint16_t time)
+{
+    tim1.ccr4_pre = time;
+    tim1.ccr4_int = true;
+}
+
+void sitl_tim1_sample_int_disable(void)
+{
+    tim1.ccr4_int = false;
 }
 
 bool sitl_tim1_pwm_out(int chan, uint64_t now_ns)
@@ -246,6 +275,12 @@ void sitl_timers_step(uint64_t now_ns)
         tim1.period_start_ns += period;
         tim1_latch();
         period = tim1_period_ns();
+    }
+    if (!tim1.ccr4_done && tim1_cnt(now_ns) >= tim1.ccr4_act) {
+        tim1.ccr4_done = true;
+        if (tim1.ccr4_int) {
+            sitl_irq_pend(SITL_IRQ_PWM_SAMPLE);
+        }
     }
 
     // 20kHz loop timer

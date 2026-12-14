@@ -1529,6 +1529,53 @@ if (!stepper_sine && armed) {
 #endif
 }
 
+#ifdef BEMF_SAMPLE_PWM_ON
+/*
+ * The comparator can read the floating phase wrong while PWM is off. Once the motor turns steadily and the
+ * on time is long enough, polling mode takes one sample per PWM cycle, just before the phase switches off.
+ */
+static volatile uint8_t pwm_on_sampling = 0;
+
+static void updatePwmOnSampling(void)
+{
+    const uint16_t on_time = PWM_TIMER_ON_TIME;
+    // 2us hysteresis
+    const uint16_t min_on_time = (BEMF_SAMPLE_MIN_ON_US + (pwm_on_sampling ? 0 : 2)) * CPU_FREQUENCY_MHZ;
+    if (running && zero_crosses >= POLLING_STEADY_ZERO_CROSSES && on_time > min_on_time) {
+        pwm_on_sampling = 1;
+        SET_AND_ENABLE_PWM_SAMPLE_INT(on_time - BEMF_SAMPLE_LEAD_US * CPU_FREQUENCY_MHZ);
+    } else {
+        pwm_on_sampling = 0;
+        DISABLE_PWM_SAMPLE_INT();
+    }
+}
+
+/*
+ * @brief 	Called by the PWM timer compare interrupt BEMF_SAMPLE_LEAD_US before the phase switches off.
+ */
+void pwmOnRoutine()
+{
+    const uint16_t count = PWM_TIMER_COUNT;
+    const uint16_t on_time = PWM_TIMER_ON_TIME;
+    if (!pwm_on_sampling || !old_routine || !running || stepper_sine) {
+        return;
+    }
+    // skip this cycle if the interrupt was served too late, the phase is already off
+    if (count >= on_time || count + (BEMF_SAMPLE_LEAD_US + 2) * CPU_FREQUENCY_MHZ <= on_time) {
+        return;
+    }
+    maskPhaseInterrupts();
+    getBemfState();
+    if (!zcfound && bemfcounter >= BEMF_SAMPLE_COUNT) {
+        zcfound = 1;
+        zcfoundroutine();
+    }
+}
+#else
+#define pwm_on_sampling 0
+#define updatePwmOnSampling()
+#endif
+
 void tenKhzRoutine()
 { // 20khz as of 2.00 to be renamed
     duty_cycle = duty_cycle_setpoint;
@@ -1594,9 +1641,10 @@ void tenKhzRoutine()
 
 #ifndef BRUSHED_MODE
 
+    updatePwmOnSampling();
     if (!stepper_sine) {
 #ifndef CUSTOM_RAMP
-        if (old_routine && running) {
+        if (old_routine && running && !pwm_on_sampling) {
 	//				send_LED_RGB(255, 0, 0);
             maskPhaseInterrupts();
             getBemfState();
@@ -2434,7 +2482,7 @@ if(zero_crosses < 5){
 
             /**************** old routine*********************/
 #ifdef CUSTOM_RAMP
-            if (old_routine && running) {
+            if (old_routine && running && !pwm_on_sampling) {
                 maskPhaseInterrupts();
                 getBemfState();
                 if (!zcfound) {

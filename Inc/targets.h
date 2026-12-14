@@ -6272,3 +6272,15 @@
 #ifndef POLLING_STEADY_ZERO_CROSSES
 #define POLLING_STEADY_ZERO_CROSSES 100
 #endif
+
+// BEMF_SAMPLE_PWM_ON: in polling mode, sample the comparator once per PWM cycle just before the phase
+// switches off. Needs a compare interrupt on the PWM timer, available on F421 and SITL.
+#ifndef BEMF_SAMPLE_COUNT
+#define BEMF_SAMPLE_COUNT 3 // PWM cycles past the zero cross before it is accepted
+#endif
+#ifndef BEMF_SAMPLE_LEAD_US
+#define BEMF_SAMPLE_LEAD_US 3 // sample this long before the phase switches off
+#endif
+#ifndef BEMF_SAMPLE_MIN_ON_US
+#define BEMF_SAMPLE_MIN_ON_US 10 // shorter on times use the 20khz samples
+#endif

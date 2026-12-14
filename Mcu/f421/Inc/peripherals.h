@@ -33,6 +33,12 @@
 #define SET_AUTO_RELOAD_PWM(relval) (TMR1->pr = relval)
 #define SET_DUTY_CYCLE_ALL(newdc) \
     (TMR1->c1dt = newdc, TMR1->c2dt = newdc, TMR1->c3dt = newdc)
+// channel 4 has no output, it times the bemf sample
+#define PWM_TIMER_COUNT (TMR1->cval)
+#define PWM_TIMER_ON_TIME (TMR1->c1dt)
+#define SET_AND_ENABLE_PWM_SAMPLE_INT(time) \
+    (TMR1->c4dt = time, TMR1->iden |= TMR_C4_INT)
+#define DISABLE_PWM_SAMPLE_INT() (TMR1->iden &= ~TMR_C4_INT)
 
 void initAfterJump(void);
 void initCorePeripherals(void);

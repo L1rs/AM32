@@ -111,6 +111,12 @@ void TIM1_Init(void)
     tmr_output_channel_buffer_enable(TMR1, TMR_SELECT_CHANNEL_2, TRUE);
     tmr_output_channel_buffer_enable(TMR1, TMR_SELECT_CHANNEL_3, TRUE);
 
+#ifdef BEMF_SAMPLE_PWM_ON
+    TMR1->cm2 = 0x6868; // channel 4 compare without output, times the bemf sample
+    NVIC_SetPriority(TMR1_CH_IRQn, 2); // below commutation, above the 20khz loop
+    NVIC_EnableIRQ(TMR1_CH_IRQn);
+#endif
+
     tmr_period_buffer_enable(TMR1, TRUE);
     TMR1->brk_bit.dtc = DEAD_TIME;
     crm_periph_clock_enable(CRM_GPIOA_PERIPH_CLOCK, TRUE);
