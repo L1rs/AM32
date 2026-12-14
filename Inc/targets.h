@@ -796,6 +796,11 @@
 #define NTC_ADC_CHANNEL ADC_CHANNEL_10
 #define NTC_ADC_PORT GPIOB
 #define NTC_ADC_PIN GPIO_PINS_2
+#define POLLING_BLANKING
+#define BEMF_SAMPLE_PWM_ON
+#define POLLING_DEMAG_DETECT
+#define POLLING_MODE_THRESHOLD 800 // polling mode up to about 25000 erpm, the comparator misreads while PWM is off
+#define USE_PB8_ARMED // purpose unknown, stock 2.19 pulls PB8 low at startup and high when armed or stalled
 #endif
 
 #ifdef ORQA_F421

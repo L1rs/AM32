@@ -306,6 +306,10 @@ void enableCorePeripherals()
     TMR1->ctrl1_bit.tmren = TRUE;
     TMR1->brk_bit.oen = TRUE;
     TMR1->swevt |= TMR_OVERFLOW_SWTRIG;
+#ifdef USE_PB8_ARMED
+    gpio_mode_QUICK(GPIOB, GPIO_MODE_OUTPUT, GPIO_PULL_UP, GPIO_PINS_8);
+    GPIOB->clr = GPIO_PINS_8;
+#endif
 
 #ifndef BRUSHED_MODE
     COM_TIMER->ctrl1_bit.tmren = TRUE;

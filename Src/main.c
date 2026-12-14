@@ -1325,6 +1325,9 @@ void setInput()
         maskPhaseInterrupts();
         input = 0;
         bemf_timeout_happened = 102;
+#ifdef USE_PB8_ARMED
+        GPIOB->scr = GPIO_PINS_8;
+#endif
 #ifdef USE_RGB_LED
         setIndividualRGBLed(1, 0, 0);
 #endif
@@ -1622,6 +1625,9 @@ void tenKhzRoutine()
                     if (armed_timeout_count > LOOP_FREQUENCY_HZ) { // one second
                         if (zero_input_count > 30) {
                             armed = 1;
+#ifdef USE_PB8_ARMED
+                            GPIOB->scr = GPIO_PINS_8;
+#endif
 #ifdef USE_LED_STRIP
                             //	send_LED_RGB(0,0,0);
                             delayMicros(1000);
