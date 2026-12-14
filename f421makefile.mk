@@ -9,6 +9,7 @@ HAL_FOLDER_$(MCU) := $(HAL_FOLDER)/$(MCU_LC)
 
 MCU_$(MCU) := -mcpu=cortex-m4 -mthumb
 LDSCRIPT_$(MCU) := $(wildcard $(HAL_FOLDER_$(MCU))/*.ld)
+PREPROCESS_LDSCRIPT_$(MCU) := 1
 
 SRC_BASE_DIR_$(MCU) := \
 	$(HAL_FOLDER_$(MCU))/Startup \
