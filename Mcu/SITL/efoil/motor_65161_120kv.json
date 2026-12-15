@@ -1,0 +1,8 @@
+{
+  "motor": {"kv": 113.8, "poles": 6, "resistance": 0.0338, "inductance": 61.8e-6, "mutual_inductance": 0,
+            "saliency": 37e-6, "sine_bemf": true,
+            "inertia": 0.0015, "damping": 1e-5, "static_friction": 0.15, "load_k_omega2": 0, "stuck_torque": 20.0},
+  "battery": {"voltage": 51.2, "resistance": 0.03, "capacitance": 0.002, "sink_resistance": 0.03, "sink_current_max": 0},
+  "esc": {"rds_on": 0.002, "diode_vf": 0.8, "commutation_transfer": 0},
+  "sim": {"comparator_noise_mv": 5, "pwm_off_error_v": -3.0, "pwm_off_error_v_per_a": -0.0625, "log_commutation": true}
+}

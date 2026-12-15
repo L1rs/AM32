@@ -193,7 +193,11 @@ uint32_t sitl_interval_timer_count(void)
     } else {
         sitl_fw_read_tick();
     }
-    return tim2.cnt_base + interval_ticks_since(sitl_time_ns(), tim2.base_ns);
+    // read the base before the time: an interrupt that resets the timer in
+    // between must not make the difference negative
+    const uint64_t base = __atomic_load_n(&tim2.base_ns, __ATOMIC_SEQ_CST);
+    const uint64_t now = sitl_time_ns();
+    return tim2.cnt_base + (now > base ? interval_ticks_since(now, base) : 0);
 }
 
 void sitl_interval_timer_set(uint32_t cnt)

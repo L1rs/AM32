@@ -19,6 +19,9 @@ typedef struct {
         float static_friction; // Nm
         float load_k_omega2; // propeller load: Nm/(rad/s)^2
         float stuck_torque; // holding torque of a full obstruction, Nm
+        // saliency of interior/outrunner magnets: Lq - Ld, henry (0 = round rotor)
+        float saliency;
+        bool sine_bemf; // sinusoidal instead of trapezoidal back-EMF
     } motor;
     struct {
         float voltage; // open circuit volts
@@ -49,6 +52,14 @@ typedef struct {
         uint32_t isr_read_ns; // cost of a register read in interrupt context
         float comparator_noise_mv;
         float comparator_hysteresis_mv;
+        // comparator error while PWM is off, as measured on a WBPTech Atlas
+        // Sink: volts added to the floating phase as the comparator sees it
+        // (negative reads low), plus volts per amp of the largest phase
+        // current. Scaled in with speed up to 6000 erpm. 0 disables
+        float pwm_off_error_v;
+        float pwm_off_error_v_per_a;
+        // print the rotor angle of every commutation to stderr
+        bool log_commutation;
         // analog front end: RC time constants of the per-phase BEMF
         // divider node and the virtual-neutral node feeding the
         // comparator. A real board's RC filters commutation chatter at

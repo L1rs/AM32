@@ -186,8 +186,25 @@ void motor_get_scope(float bemf[3], float filtered[3], float* neutral,
     *neutral = (float)m.vn_cmp;
 }
 
+// electrical angle of the fundamental's peak of trap_shape(), the d axis
+// for the saliency and sine back-EMF models
+static double peak_angle;
+static double saliency_di[3]; // di/dt of the previous step
+static double trap_shape(double thetae);
+static void init_peak_angle(void)
+{
+    double c = 0, s = 0;
+    for (int k = 0; k < 720; k++) {
+        const double x = k * TWO_PI / 720;
+        c += trap_shape(x) * cos(x);
+        s += trap_shape(x) * sin(x);
+    }
+    peak_angle = atan2(s, c);
+}
+
 void motor_init(void)
 {
+    init_peak_angle();
     memset(&m, 0, sizeof(m));
     motor_config_changed();
     m.vbus = sitl_cfg.battery.voltage;
@@ -381,9 +398,25 @@ void motor_step(uint64_t now_ns, uint32_t dt_ns)
     const double thetae = m.theta * pole_pairs;
     double e[3], shape[3];
     for (int p = 0; p < 3; p++) {
-        shape[p] = trap_shape(thetae + p * (TWO_PI / 3.0));
+        shape[p] = sitl_cfg.motor.sine_bemf ? 2.0 / sqrt(3.0) * cos(thetae + p * (TWO_PI / 3.0) - peak_angle)
+                                            : trap_shape(thetae + p * (TWO_PI / 3.0));
         e[p] = m.ke * m.omega * shape[p];
         m.bemf[p] = e[p];
+    }
+    // saliency: position dependent mutual inductance
+    // P_pj = -(Lq-Ld)/3 * cos(2(thetae-d) - pi + (p+j)*2pi/3), added as the voltage
+    // P*di/dt + dP/dt*i with di/dt from the previous step (|P| < L keeps this stable)
+    double sal_dP[3][3] = { { 0 } };
+    const double sal_i0[3] = { m.i[0], m.i[1], m.i[2] };
+    if (sitl_cfg.motor.saliency != 0) {
+        const double k = -sitl_cfg.motor.saliency / 3.0;
+        for (int p = 0; p < 3; p++) {
+            for (int j = 0; j < 3; j++) {
+                const double a = 2 * (thetae - peak_angle) - TWO_PI / 2 + (p + j) * (TWO_PI / 3.0);
+                sal_dP[p][j] = -2 * k * sin(a); // dP/dthetae
+                e[p] += k * cos(a) * saliency_di[j] + sal_dP[p][j] * m.omega * pole_pairs * m.i[j];
+            }
+        }
     }
 
     // gate states from the phase mode and the emulated PWM timer. On a
@@ -734,6 +767,12 @@ void motor_step(uint64_t now_ns, uint32_t dt_ns)
         tau += m.ke * shape[p] * int_i[p];
     }
     tau /= dt;
+    for (int p = 0; p < 3; p++) { // reluctance torque
+        for (int j = 0; j < 3; j++) {
+            tau += 0.5 * pole_pairs * int_i[p] * int_i[j] / dt / dt * sal_dP[p][j];
+        }
+        saliency_di[p] = (m.i[p] - sal_i0[p]) / dt;
+    }
     m.tau = tau;
 
     // energy ledger
@@ -830,6 +869,16 @@ void motor_step(uint64_t now_ns, uint32_t dt_ns)
     const double v_neutral = m.vn_cmp;
     const double v_float = m.v_cmp[sitl_comp_phase];
     double diff_mv = (v_neutral - v_float) * 1000.0;
+    if (sitl_cfg.sim.pwm_off_error_v != 0 || sitl_cfg.sim.pwm_off_error_v_per_a != 0) {
+        static double i_filt; // largest phase current, 1 ms low pass
+        const double i_max = fmax(fabs(m.i[0]), fmax(fabs(m.i[1]), fabs(m.i[2])));
+        i_filt += (i_max - i_filt) * fmin(1, dt_ns * 1e-6);
+        if (!sitl_tim1_pwm_out(0, now_ns)) {
+            // up to 6000 erpm on 6 poles, else the motor cannot start
+            const double w = fmin(1, fabs(m.omega) * sitl_cfg.motor.poles / 2 / 628.3);
+            diff_mv -= 1000 * w * (sitl_cfg.sim.pwm_off_error_v + i_filt * sitl_cfg.sim.pwm_off_error_v_per_a);
+        }
+    }
     if (sitl_cfg.sim.comparator_noise_mv > 0) {
         const double r = (double)rand_r(&m.rand_seed) / RAND_MAX - 0.5;
         const double white = r * 2.0 * sitl_cfg.sim.comparator_noise_mv;
@@ -993,6 +1042,15 @@ void motor_log_commutation(int step)
     extern volatile uint16_t duty_cycle;
     extern uint16_t duty_cycle_maximum;
     motor_log_event(MEV_COMMUTATE, (uint32_t)step, duty_cycle, duty_cycle_maximum);
+    if (sitl_cfg.sim.log_commutation) {
+        // rotor angle within the 60 degree step, relative to the back-EMF peak
+        const int pp = sitl_cfg.motor.poles / 2;
+        double a = fmod((m.theta * pp - peak_angle) * 180 / M_PI, 60);
+        if (a < 0) {
+            a += 60;
+        }
+        fprintf(stderr, "COMM %.6f %.1f %.0f\n", sitl_time_ns() * 1e-9, a, fabs(m.omega) * 9.5493 * pp);
+    }
 }
 
 static void check_desync_dump(void)

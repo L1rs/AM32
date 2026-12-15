@@ -101,8 +101,10 @@ Differences of about 1 % are within the scatter of single runs.
   throttle steps up to 100 A: all clean, within 1 % of the earlier builds. The 160 A, 180 A and 13000 erpm results
   above come from earlier builds with the same three changes plus two measures that were removed afterwards because
   they made no difference in simulation (averaging two zero crosses, restarting the count on a wrong reading).
-- **Simulation.** AM32's own SITL with a model of the bench motor from measured R, L and KV, plus a model of the
-  comparator error while PWM is off. These simulator changes are not in this branch.
+- **Simulation.** AM32's own SITL with a model of the bench motor (R, L, saliency and KV measured), plus an assumed
+  comparator error while PWM is off. Model, simulator changes and the script for the bench runs are in
+  [`Mcu/SITL/efoil`](Mcu/SITL/efoil/README.md), so the results here can be reproduced and the changes developed
+  further without the hardware.
 - **AM32 test suite.** ESCSim `run_ci_tests.py` with all switches on for the SITL target: 59 of 59, same as `main`.
   Calibration tests (gt2215, nano2216) pass, AddressSanitizer finds nothing. Targets without the switches build to
   identical binaries (12 targets on 11 MCU families checked), all 117 F421 targets build.
@@ -145,6 +147,6 @@ Use at your own risk: a desync at high current can damage the ESC, the motor or 
 | `bemf-sample-pwm-on` | change 2 | next |
 | `polling-demag-detect` | change 3 | after that |
 | `target-atlas-sink-16s160a` | ESC target | independent |
-| `efoil` | all of the above, enabled for the Atlas Sink | this branch |
+| `efoil` | all of the above, enabled for the Atlas Sink, plus the simulation | this branch |
 
 License: GPL-3.0, as AM32.

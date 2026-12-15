@@ -466,6 +466,24 @@
 #define CURRENT_OFFSET 0
 #endif
 
+// SITL with the polling mode changes of the Atlas Sink target, see Mcu/SITL/efoil
+#ifdef AM32_SITL_EFOIL_CAN
+#define FIRMWARE_NAME "SITL eFoil"
+#define FILE_NAME "AM32_SITL_EFOIL_CAN"
+#define DRONECAN_SUPPORT 1
+#define DRONECAN_NODE_NAME "org.am32.sitl"
+#define DEAD_TIME 80
+#define HARDWARE_GROUP_SITL_A
+#define TARGET_STALL_PROTECTION_INTERVAL 20000
+#define TARGET_VOLTAGE_DIVIDER 110
+#define MILLIVOLT_PER_AMP 20
+#define CURRENT_OFFSET 0
+#define POLLING_BLANKING
+#define BEMF_SAMPLE_PWM_ON
+#define POLLING_DEMAG_DETECT
+#define POLLING_MODE_THRESHOLD 800
+#endif
+
 #ifdef REF_G431
 #define FIRMWARE_NAME "Ref G431"
 #define FILE_NAME "REF_G431"

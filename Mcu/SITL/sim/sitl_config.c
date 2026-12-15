@@ -98,6 +98,8 @@ static const struct cfg_entry cfg_table[] = {
     { "motor", "static_friction", CFG_FLOAT, &sitl_cfg.motor.static_friction },
     { "motor", "load_k_omega2", CFG_FLOAT, &sitl_cfg.motor.load_k_omega2 },
     { "motor", "stuck_torque", CFG_FLOAT, &sitl_cfg.motor.stuck_torque },
+    { "motor", "saliency", CFG_FLOAT, &sitl_cfg.motor.saliency },
+    { "motor", "sine_bemf", CFG_BOOL, &sitl_cfg.motor.sine_bemf },
     { "battery", "voltage", CFG_FLOAT, &sitl_cfg.battery.voltage },
     { "battery", "resistance", CFG_FLOAT, &sitl_cfg.battery.resistance },
     { "battery", "capacitance", CFG_FLOAT, &sitl_cfg.battery.capacitance },
@@ -117,6 +119,9 @@ static const struct cfg_entry cfg_table[] = {
     { "sim", "comparator_min_toggle_ns", CFG_U32, &sitl_cfg.sim.comparator_min_toggle_ns },
     { "sim", "fw_lag_max_ns", CFG_U32, &sitl_cfg.sim.fw_lag_max_ns },
     { "sim", "watchdog_enabled", CFG_BOOL, &sitl_cfg.sim.watchdog_enabled },
+    { "sim", "pwm_off_error_v", CFG_FLOAT, &sitl_cfg.sim.pwm_off_error_v },
+    { "sim", "pwm_off_error_v_per_a", CFG_FLOAT, &sitl_cfg.sim.pwm_off_error_v_per_a },
+    { "sim", "log_commutation", CFG_BOOL, &sitl_cfg.sim.log_commutation },
 };
 
 static bool set_value(const char* section, const char* js, const jsmntok_t* key, const jsmntok_t* val, const char* path)
