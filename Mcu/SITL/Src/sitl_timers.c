@@ -28,7 +28,7 @@ static struct {
     volatile uint64_t period_start_ns;
 } tim1;
 
-static struct {
+static struct free_timer {
     volatile uint64_t base_ns;
     volatile uint32_t cnt_base;
 } tim2, tim16;
@@ -156,6 +156,22 @@ static uint32_t interval_ticks_since(uint64_t now_ns, uint64_t base_ns)
     return (uint32_t)((now_ns - base_ns) / 500U);
 }
 
+// count of a free running timer. A firmware thread read can be interrupted
+// between reading the time and the base, and the interrupt may reset the
+// timer: the base is then later than the time read, and the unsigned
+// difference wraps to a huge count. Retry until the base is unchanged
+static uint32_t free_timer_count(const struct free_timer* t)
+{
+    uint64_t base, now;
+    uint32_t cnt;
+    do {
+        base = t->base_ns;
+        cnt = t->cnt_base;
+        now = sitl_time_ns();
+    } while (base != t->base_ns);
+    return cnt + interval_ticks_since(now, base);
+}
+
 uint32_t sitl_interval_timer_count(void)
 {
     if (sitl_in_sim_thread()) {
@@ -164,7 +180,7 @@ uint32_t sitl_interval_timer_count(void)
     } else {
         sitl_fw_read_tick();
     }
-    return tim2.cnt_base + interval_ticks_since(sitl_time_ns(), tim2.base_ns);
+    return free_timer_count(&tim2);
 }
 
 void sitl_interval_timer_set(uint32_t cnt)
@@ -288,10 +304,10 @@ SITL_TIM_TypeDef* sitl_tim_deref(int idx)
         t->CNT = tim1_cnt(now);
         break;
     case SITL_TIM2_IDX:
-        t->CNT = tim2.cnt_base + interval_ticks_since(now, tim2.base_ns);
+        t->CNT = free_timer_count(&tim2);
         break;
     case SITL_TIM16_IDX:
-        t->CNT = tim16.cnt_base + interval_ticks_since(now, tim16.base_ns);
+        t->CNT = free_timer_count(&tim16);
         break;
     case SITL_TIM17_IDX:
         t->CNT = (uint32_t)((now / 1000U) & 0xffff);
