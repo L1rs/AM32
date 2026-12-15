@@ -27,8 +27,9 @@ timer and is only implemented for **F421** and the simulator so far. Change 3 ne
 ![One commutation step in polling mode](doc/polling-sector.svg)
 
 Between two commutations AM32 looks for the moment the floating phase crosses zero. Below the polling threshold it
-reads the comparator every 50 us and accepts the zero cross after a few matching readings. At high current three things
-went wrong on this ESC, numbered as in the picture:
+reads the comparator every 50 us and accepts the zero cross after a few matching readings. The upper half of the
+picture shows how this went wrong at high current on this ESC, the lower half what the three changes do, numbered as
+in the table:
 
 | # | Problem | Change | Switch |
 |---|---|---|---|
