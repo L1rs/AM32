@@ -141,7 +141,7 @@ Use at your own risk: a desync at high current can damage the ESC, the motor or 
 
 | Branch | Content | Status |
 |---|---|---|
-| [`polling-blanking`](https://github.com/L1rs/AM32/tree/polling-blanking) | change 1 | pull request to AM32 |
+| [`polling-blanking`](https://github.com/L1rs/AM32/tree/polling-blanking) | change 1 | [AM32 pull request #490](https://github.com/am32-firmware/AM32/pull/490) |
 | `bemf-sample-pwm-on` | change 2 | next |
 | `polling-demag-detect` | change 3 | after that |
 | `target-atlas-sink-16s160a` | ESC target | independent |
