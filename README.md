@@ -148,6 +148,7 @@ Use at your own risk: a desync at high current can damage the ESC, the motor or 
 | `bemf-sample-pwm-on` | change 2 | next |
 | `polling-demag-detect` | change 3 | after that |
 | `target-atlas-sink-16s160a` | ESC target | independent |
+| `sitl-interval-timer-race` | simulator fix: the SITL interval timer could return a count of about 2.5e9 | prepared, independent |
 | `efoil` | all of the above, enabled for the Atlas Sink, plus the simulation | this branch |
 
 License: GPL-3.0, as AM32.

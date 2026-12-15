@@ -21,7 +21,8 @@ current-dependent part fits the step durations and early zero crosses logged on 
 AM32 stalls at 12 Nm as it lost sync on the bench. Which error the real comparator has is still open.
 
 `Src/sitl_timers.c` also fixes a race in the interval timer: an interrupt that reset the timer between reading the
-time and the base made the count wrap around. Upstream SITL has the same code.
+time and the base made the count wrap around to about 2.5e9. It happens in upstream SITL as well, 34 times in one run
+of the ESCSim CI tests, and is prepared as a separate contribution (branch `sitl-interval-timer-race`).
 
 Target `AM32_SITL_EFOIL_CAN` is the SITL build with the three polling mode changes and threshold 800, as in the Atlas
 Sink target.
